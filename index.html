@@ -4,110 +4,323 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minecraft Image Maker</title>
+<title>Minecraft Add-on Maker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-body {
-  background:#171b20;
-  color:white;
-  font-family:tahoma;
-  text-align:center;
-  padding:20px;
+*{box-sizing:border-box}
+body{
+ background:#151b20;color:white;font-family:tahoma;
+ text-align:center;padding:15px
 }
-.container {
-  max-width:650px;
-  margin:auto;
-  background:#252c33;
-  padding:20px;
-  border-radius:15px;
+main{
+ max-width:650px;margin:auto;background:#252e35;
+ padding:22px;border-radius:16px
 }
-h2 {color:#65df82}
-button {
-  background:#35a852;
-  color:white;
-  border:0;
-  padding:13px 22px;
-  margin:8px;
-  border-radius:8px;
-  font-size:16px;
+h2{color:#62e58a}
+button,.upload{
+ background:#32a852;color:white;border:0;
+ padding:13px 20px;border-radius:9px;
+ margin:7px;font-size:15px;cursor:pointer
 }
-button:disabled {opacity:.4}
-img {
-  width:100%;
-  aspect-ratio:5/3;
-  object-fit:contain;
-  background:#111;
-  border-radius:10px;
-  margin-top:15px;
+.upload{display:inline-block}
+button:disabled{opacity:.4}
+#preview{
+ width:100%;aspect-ratio:5/3;object-fit:contain;
+ background:#080808;border-radius:10px;margin-top:15px
 }
-input {margin:20px}
+#status{color:#70e99a;margin-top:15px}
+input[type=file]{display:none}
+small{color:#b9c3c9}
 </style>
 </head>
 <body>
+<main>
+<h2>🎮 Minecraft Add-on Maker</h2>
+<p>سازنده مود عکس برای Minecraft Bedrock</p>
 
-<div class="container">
-<h2>🎮 Minecraft Image Maker</h2>
+<label class="upload">
+📷 انتخاب چند عکس
+<input type="file" id="files" accept="image/*" multiple>
+</label>
 
-<p>عکس‌های خودت را انتخاب کن</p>
-
-<input type="file" id="files"
-accept="image/*" multiple>
-
+<p id="count">هنوز عکسی انتخاب نشده</p>
 <img id="preview" hidden>
 
-<h3 id="counter">هنوز عکسی انتخاب نشده</h3>
+<p>
+<button id="prev" disabled>قبلی</button>
+<button id="next" disabled>بعدی</button>
+</p>
 
-<button id="prev" disabled>قبلی ◀</button>
-<button id="next" disabled>بعدی ▶</button>
+<hr>
 
-</div>
+<p>ابعاد صفحه: ۲۰ × ۱۲ بلاک</p>
+<p>کیفیت تصاویر: ۱۲۸۰ × ۷۶۸</p>
+
+<button id="build">📦 ساخت مود MCADDON</button>
+
+<p id="status">منتظر انتخاب عکس...</p>
+<small>
+داخل بازی روی صفحه ضربه بزن تا عکس بعدی نمایش داده شود.
+</small>
+</main>
 
 <script>
-let images = [];
-let index = 0;
+const filesInput=document.getElementById("files");
+const preview=document.getElementById("preview");
+const count=document.getElementById("count");
+const status=document.getElementById("status");
+const next=document.getElementById("next");
+const prev=document.getElementById("prev");
+let images=[];
+let index=0;
 
-const files = document.getElementById("files");
-const preview = document.getElementById("preview");
-const counter = document.getElementById("counter");
-const prev = document.getElementById("prev");
-const next = document.getElementById("next");
-
-function showImage() {
-  if (!images.length) return;
-
-  preview.src = images[index];
-  preview.hidden = false;
-
-  counter.textContent =
-    `عکس ${index + 1} از ${images.length}`;
-
-  prev.disabled = index === 0;
-  next.disabled = index === images.length - 1;
+function show(){
+ if(!images.length)return;
+ preview.src=images[index].url;
+ preview.hidden=false;
+ count.textContent=`عکس ${index+1} از ${images.length}`;
+ prev.disabled=index===0;
+ next.disabled=index===images.length-1;
 }
 
-files.addEventListener("change", () => {
-  images.forEach(URL.revokeObjectURL);
-  images = Array.from(files.files)
-    .filter(file => file.type.startsWith("image/"))
-    .map(file => URL.createObjectURL(file));
+filesInput.onchange=()=>{
+ images.forEach(x=>URL.revokeObjectURL(x.url));
+ images=Array.from(filesInput.files)
+ .filter(f=>f.type.startsWith("image/"))
+ .map(f=>({file:f,url:URL.createObjectURL(f)}));
+ index=0;
+ show();
+ status.textContent=images.length+" عکس انتخاب شد";
+};
 
-  index = 0;
-  showImage();
+next.onclick=()=>{if(index<images.length-1){index++;show();}};
+prev.onclick=()=>{if(index>0){index--;show();}};
+
+function uuid(){
+ return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+  let r=Math.random()*16|0;
+  return (c==="x"?r:(r&3|8)).toString(16);
+ });
+}
+
+async function makeImage(file){
+ const bitmap=await createImageBitmap(file);
+ const canvas=document.createElement("canvas");
+ canvas.width=1280;
+ canvas.height=768;
+ const ctx=canvas.getContext("2d");
+ const scale=Math.min(1280/bitmap.width,768/bitmap.height);
+ const w=bitmap.width*scale;
+ const h=bitmap.height*scale;
+ ctx.fillStyle="#000";
+ ctx.fillRect(0,0,1280,768);
+ ctx.drawImage(bitmap,(1280-w)/2,(768-h)/2,w,h);
+ bitmap.close();
+ return await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+}
+
+async function build(){
+ if(!images.length){
+  status.textContent="اول عکس انتخاب کن!";
+  return;
+ }
+ if(typeof JSZip==="undefined"){
+  status.textContent="کتابخانه ساخت فایل بارگذاری نشد؛ اینترنت را بررسی کن.";
+  return;
+ }
+
+ const button=document.getElementById("build");
+ button.disabled=true;
+
+ try{
+  status.textContent="در حال ساخت تصاویر...";
+  const bp=new JSZip();
+  const rp=new JSZip();
+
+  const bh=uuid(), bm=uuid(), rh=uuid(), rm=uuid();
+
+  for(let i=0;i<images.length;i++){
+   const blob=await makeImage(images[i].file);
+   rp.file(`textures/entity/slide${i}.png`,blob);
+  }
+
+  const textures=images.map((_,i)=>`Texture.slide${i}`);
+
+  rp.file("manifest.json",JSON.stringify({
+   format_version:2,
+   header:{
+    name:"Cinema Screen RP",
+    description:"Image screen resource pack",
+    uuid:rh,version:[1,0,0],
+    min_engine_version:[1,21,0]
+   },
+   modules:[{type:"resources",uuid:rm,version:[1,0,0]}]
+  },null,2));
+
+  bp.file("manifest.json",JSON.stringify({
+   format_version:2,
+   header:{
+    name:"Cinema Screen BP",
+    description:"Tap screen to change image",
+    uuid:bh,version:[1,0,0],
+    min_engine_version:[1,21,0]
+   },
+   modules:[
+    {type:"data",uuid:bm,version:[1,0,0]},
+    {type:"script",language:"javascript",uuid:uuid(),
+     version:[1,0,0],entry:"scripts/main.js"}
+   ],
+   dependencies:[
+    {uuid:rh,version:[1,0,0]},
+    {module_name:"@minecraft/server",version:"2.0.0"}
+   ]
+  },null,2));
+
+  bp.file("entities/screen.json",JSON.stringify({
+   format_version:"1.20.80",
+   "minecraft:entity":{
+    description:{
+     identifier:"cinema:screen",
+     is_spawnable:false,
+     is_summonable:true,
+     is_experimental:false,
+     properties:{
+      "cinema:slide":{
+       type:"int",range:[0,images.length-1],default:0
+      }
+     }
+    },
+    components:{
+     "minecraft:type_family":{family:["cinema_screen","inanimate"]},
+     "minecraft:collision_box":{width:0.05,height:0.05},
+     "minecraft:physics":{has_gravity:false,has_collision:false},
+     "minecraft:persistent":{},
+     "minecraft:interact":{
+      interactions:[{interact_text:"Next image"}]
+     }
+    }
+   }
+  },null,2));
+
+  bp.file("scripts/main.js",`
+import { world } from "@minecraft/server";
+
+const TOTAL = ${images.length};
+
+world.afterEvents.playerInteractWithEntity.subscribe((event)=>{
+ const entity=event.target;
+ if(entity.typeId!=="cinema:screen")return;
+
+ try{
+  let current=entity.getProperty("cinema:slide") ?? 0;
+  current=(current+1)%TOTAL;
+  entity.setProperty("cinema:slide",current);
+  event.player.sendMessage("§aImage "+(current+1)+" / "+TOTAL);
+ }catch(e){
+  event.player.sendMessage("§cSlide error: "+e);
+ }
 });
+`);
 
-prev.onclick = () => {
-  if (index > 0) {
-    index--;
-    showImage();
-  }
-};
+  rp.file("entity/screen.entity.json",JSON.stringify({
+   format_version:"1.10.0",
+   "minecraft:client_entity":{
+    description:{
+     identifier:"cinema:screen",
+     materials:{default:"entity_alphatest"},
+     textures:{default:"textures/entity/slide0"},
+     geometry:{default:"geometry.cinema_screen"},
+     render_controllers:["controller.render.cinema"]
+    }
+   }
+  },null,2));
 
-next.onclick = () => {
-  if (index < images.length - 1) {
-    index++;
-    showImage();
-  }
-};
+  rp.file("render_controllers/cinema.render_controllers.json",
+  JSON.stringify({
+   format_version:"1.8.0",
+   "render_controllers":{
+    "controller.render.cinema":{
+     geometry:"Geometry.default",
+     materials:[{"*":"Material.default"}],
+     textures:["Array.slides[variable.slide]"],
+     arrays:{
+      textures:{
+       "Array.slides":textures
+      }
+     },
+     "variable.slide":"query.property('cinema:slide')"
+    }
+   }
+  },null,2));
+
+  const cube1={
+   origin:[-160,0,-0.5],size:[160,192,1],
+   uv:{
+    north:{uv:[0,0],uv_size:[640,768]},
+    south:{uv:[0,0],uv_size:[640,768]}
+   }
+  };
+  const cube2={
+   origin:[0,0,-0.5],size:[160,192,1],
+   uv:{
+    north:{uv:[640,0],uv_size:[640,768]},
+    south:{uv:[640,0],uv_size:[640,768]}
+   }
+  };
+
+  rp.file("models/entity/cinema_screen.geo.json",JSON.stringify({
+   format_version:"1.16.0",
+   "minecraft:geometry":[{
+    description:{
+     identifier:"geometry.cinema_screen",
+     texture_width:1280,texture_height:768,
+     visible_bounds_width:24,visible_bounds_height:16,
+     visible_bounds_offset:[0,6,0]
+    },
+    bones:[{
+     name:"screen",pivot:[0,96,0],
+     cubes:[cube1,cube2]
+    }]
+   }]
+  },null,2));
+
+  status.textContent="در حال بسته‌بندی مود...";
+
+  const bpBlob=await bp.generateAsync({type:"blob"});
+  const rpBlob=await rp.generateAsync({type:"blob"});
+
+  const output=new JSZip();
+  output.file("Cinema_BP.mcpack",bpBlob);
+  output.file("Cinema_RP.mcpack",rpBlob);
+
+  output.file("README.txt",
+`Minecraft Cinema Screen
+Images: ${images.length}
+
+Activate both packs.
+Enable cheats.
+Run:
+ /summon cinema:screen ~ ~1 ~
+
+Tap the screen to go to the next image.
+This is a prototype. Test in a copy of your world.`);
+
+  const finalBlob=await output.generateAsync({type:"blob"});
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(finalBlob);
+  link.download="Minecraft_Cinema.mcaddon";
+  link.click();
+
+  status.textContent="مود ساخته شد! فایل را با Minecraft باز کن.";
+ }catch(e){
+  console.error(e);
+  status.textContent="خطا در ساخت مود: "+e.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+
+document.getElementById("build").onclick=build;
 </script>
-
 </body>
 </html>
