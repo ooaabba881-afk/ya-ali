@@ -3,80 +3,110 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پخش ویدئو</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minecraft Image Maker</title>
 <style>
 body {
-  background: #111;
-  color: white;
-  text-align: center;
-  font-family: Tahoma;
-  padding-top: 100px;
+  background:#171b20;
+  color:white;
+  font-family:tahoma;
+  text-align:center;
+  padding:20px;
 }
-
-.play-btn {
-  background: linear-gradient(45deg, #ff0055, #8e2de2);
-  color: white;
-  border: 3px solid white;
-  border-radius: 40px;
-  padding: 18px 35px;
-  font-size: 23px;
-  font-weight: bold;
-  cursor: pointer;
-  animation: glow 1.5s infinite;
+.container {
+  max-width:650px;
+  margin:auto;
+  background:#252c33;
+  padding:20px;
+  border-radius:15px;
 }
-
-@keyframes glow {
-  0%, 100% {
-    box-shadow: 0 0 10px #ff0055;
-  }
-  50% {
-    box-shadow: 0 0 35px #a020f0;
-  }
+h2 {color:#65df82}
+button {
+  background:#35a852;
+  color:white;
+  border:0;
+  padding:13px 22px;
+  margin:8px;
+  border-radius:8px;
+  font-size:16px;
 }
-
-#video {
-  display: none;
-  margin: 35px auto;
-  width: 90%;
-  max-width: 700px;
-  aspect-ratio: 16 / 9;
+button:disabled {opacity:.4}
+img {
+  width:100%;
+  aspect-ratio:5/3;
+  object-fit:contain;
+  background:#111;
+  border-radius:10px;
+  margin-top:15px;
 }
-
-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  border-radius: 15px;
-}
+input {margin:20px}
 </style>
 </head>
-
 <body>
 
-<h2>🎬 برای تماشای ویدئو آماده‌ای؟</h2>
+<div class="container">
+<h2>🎮 Minecraft Image Maker</h2>
 
-<button class="play-btn" onclick="playVideo()">
-▶ پخش ویدئو
-</button>
+<p>عکس‌های خودت را انتخاب کن</p>
 
-<div id="video"></div>
+<input type="file" id="files"
+accept="image/*" multiple>
+
+<img id="preview" hidden>
+
+<h3 id="counter">هنوز عکسی انتخاب نشده</h3>
+
+<button id="prev" disabled>قبلی ◀</button>
+<button id="next" disabled>بعدی ▶</button>
+
+</div>
 
 <script>
-function playVideo() {
-  document.getElementById("video").style.display = "block";
+let images = [];
+let index = 0;
 
-  document.getElementById("video").innerHTML = `
-    <iframe
-      src="https://www.aparat.com/video/video/embed/videohash/xnj0z25/vt/frame?autoplay=1"
-      allowfullscreen
-      allow="autoplay; encrypted-media">
-    </iframe>
-  `;
+const files = document.getElementById("files");
+const preview = document.getElementById("preview");
+const counter = document.getElementById("counter");
+const prev = document.getElementById("prev");
+const next = document.getElementById("next");
 
-  document.querySelector(".play-btn").style.display = "none";
+function showImage() {
+  if (!images.length) return;
+
+  preview.src = images[index];
+  preview.hidden = false;
+
+  counter.textContent =
+    `عکس ${index + 1} از ${images.length}`;
+
+  prev.disabled = index === 0;
+  next.disabled = index === images.length - 1;
 }
+
+files.addEventListener("change", () => {
+  images.forEach(URL.revokeObjectURL);
+  images = Array.from(files.files)
+    .filter(file => file.type.startsWith("image/"))
+    .map(file => URL.createObjectURL(file));
+
+  index = 0;
+  showImage();
+});
+
+prev.onclick = () => {
+  if (index > 0) {
+    index--;
+    showImage();
+  }
+};
+
+next.onclick = () => {
+  if (index < images.length - 1) {
+    index++;
+    showImage();
+  }
+};
 </script>
 
 </body>
