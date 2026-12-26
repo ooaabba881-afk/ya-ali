@@ -2,75 +2,220 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEVI CLOD</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>CJ | RP CITY</title>
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-body {
-  margin: 0;
-  padding: 15px;
-  background: #080808;
-  font-family: Tahoma, sans-serif;
-}
+    body {
+      background: #090909;
+      color: white;
+      font-family: Tahoma, sans-serif;
+      min-height: 100vh;
+    }
 
-h1 {
-  text-align: center;
-  color: #ff2020;
-  text-shadow: 0 0 15px red;
-  margin-bottom: 20px;
-}
+    header {
+      text-align: center;
+      padding: 20px 14px;
+      background: #111;
+      border-bottom: 2px solid #e50920;
+    }
 
-.container {
-  max-width: 700px;
-  margin: auto;
-}
+    header h1 {
+      font-size: 30px;
+      color: #ff263c;
+      letter-spacing: 3px;
+    }
 
-.photo {
-  display: block;
-  width: 100%;
-  margin-bottom: 18px;
-  border: 2px solid #d90000;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 0 15px #8b0000;
-}
+    header p {
+      color: #aaa;
+      margin-top: 7px;
+      font-size: 13px;
+    }
 
-.photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+    .banner {
+      width: 100%;
+      padding: 15px;
+    }
 
-</style>
+    .banner img {
+      width: 100%;
+      display: block;
+      border-radius: 14px;
+      border: 1px solid #333;
+      object-fit: cover;
+    }
+
+    main {
+      max-width: 550px;
+      margin: auto;
+      padding: 12px 18px 30px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      margin: 20px 0 14px;
+      border-right: 4px solid #e50920;
+      padding-right: 10px;
+    }
+
+    .card {
+      background: #151515;
+      border: 1px solid #292929;
+      border-radius: 13px;
+      padding: 17px;
+      margin-bottom: 14px;
+    }
+
+    .contact-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      color: white;
+      background: #bd1025;
+      padding: 14px 8px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      background: #850c1c;
+    }
+
+    .rules {
+      width: 100%;
+      background: #151515;
+      border: 1px solid #333;
+      color: white;
+      padding: 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .rules-content {
+      display: none;
+      margin-top: 12px;
+      padding: 17px;
+      text-align: center;
+      background: #220d11;
+      border: 1px solid #a9162a;
+      border-radius: 10px;
+      color: #ff5366;
+    }
+
+    .rules-content.show {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 12px;
+      margin-top: 30px;
+      background: #111;
+      border-top: 1px solid #333;
+      color: #888;
+      font-size: 13px;
+    }
+
+    footer a {
+      display: inline-block;
+      margin-top: 10px;
+      color: #ff263c;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    footer a:hover {
+      color: white;
+    }
+  </style>
 </head>
 
 <body>
 
-<h1>LEVI clod</h1>
+  <header>
+    <h1>CJ</h1>
+    <p>ROLEPLAY CITY</p>
+  </header>
 
-<div class="container">
+  <div class="banner">
+    <img src="1798316615821.jpg" alt="CJ RP CITY Banner">
+  </div>
 
-  <!-- عکس اول -->
-  <a class="photo" href="https://rubika.ir/Levi_clob">
-    <img src="King.jpg">
-  </a>
+  <main>
 
-  <!-- عکس دوم -->
-  <a class="photo" href="https://rubika.ir/joing/BBIIDFBAG0QNVYBRJNOQVPWBEPQSDCOM">
-    <img src="27.jpg">
-  </a>
+    <h2 class="section-title">ارتباط با ما</h2>
 
-  <!-- عکس سوم -->
-  <a class="photo" href="https://rubika.ir/RPshop12king">
-    <img src="26k.jpg">
-  </a>
+    <div class="card">
+      <div class="contact-buttons">
 
-</div>
+        <a class="btn"
+           href="https://rubika.ir/CJAMOOZARTOSHT"
+           target="_blank">
+          مالک
+        </a>
+
+        <a class="btn"
+           href="https://rubika.ir/CJ_RPICITY"
+           target="_blank">
+          کانال
+        </a>
+
+      </div>
+    </div>
+
+    <h2 class="section-title">شرایط عضویت</h2>
+
+    <button class="rules" onclick="toggleRules()">
+      مشاهده شرایط عضویت
+      <span id="arrow">▼</span>
+    </button>
+
+    <div class="rules-content" id="rulesContent">
+      عضو مضو یوخ
+    </div>
+
+  </main>
+
+  <footer>
+    <p>© CJ ROLEPLAY CITY</p>
+    <a href="https://rubika.ir/bbsbsbdvdbdbbshwywushhsh"
+       target="_blank">
+      سازنده سایت
+    </a>
+  </footer>
+
+  <script>
+    function toggleRules() {
+      const content = document.getElementById("rulesContent");
+      const arrow = document.getElementById("arrow");
+
+      content.classList.toggle("show");
+
+      arrow.textContent = content.classList.contains("show")
+        ? "▲"
+        : "▼";
+    }
+  </script>
 
 </body>
 </html>
